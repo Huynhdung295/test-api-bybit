@@ -15,6 +15,8 @@ async function getServerTime(useTestnet: boolean): Promise<number> {
   }
 }
 
+export const runtime = "nodejs";
+
 export async function POST(request: NextRequest) {
   try {
     const { apiKey, apiSecret, useTestnet = true } = await request.json();
