@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bybit API Tester 🚀
 
-## Getting Started
+Một công cụ test API Bybit tự động render từ Postman Collection với giao diện đẹp và dễ sử dụng.
 
-First, run the development server:
+## ✨ Tính năng
+
+- 🎯 **Tự động render** từ Postman Collection JSON
+- 🔐 **Authentication** tự động với API Key/Secret từ .env
+- 📝 **Custom payload** cho mỗi endpoint (query params + request body)
+- 🎨 **UI responsive** với sidebar cố định và response scrollable
+- 💾 **LocalStorage** để lưu credentials
+- 🔄 **Real-time testing** với Bybit Testnet
+
+## 🚀 Cài đặt
+
+```bash
+npm install
+```
+
+## ⚙️ Cấu hình
+
+Tạo file `.env.local` với API credentials:
+
+```env
+BYBIT_API_KEY=your_api_key_here
+BYBIT_API_SECRET=your_api_secret_here
+```
+
+## 🏃 Chạy
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📖 Cách sử dụng
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 1. Cấu hình API Key (Header)
+- Click nút **⚙️ Settings** ở góc phải header
+- Nhập API Key và Secret (hoặc dùng mặc định từ .env)
+- Click **💾 Save** để lưu vào localStorage
 
-## Learn More
+### 2. Test API
+- **Chọn endpoint** từ sidebar trái (group theo category)
+- **Nhập parameters**:
+  - **Query Parameters**: `symbol=BTCUSDT&limit=10`
+  - **Request Body** (POST): JSON payload
+- Click **▶️ Execute**
+- Xem response ở panel bên phải
 
-To learn more about Next.js, take a look at the following resources:
+## 📁 Cấu trúc
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+├── app/
+│   ├── api/proxy/route.ts      # API proxy với authentication
+│   └── page.tsx                 # Main page
+├── components/
+│   ├── app-header.tsx           # Header với settings
+│   └── api-explorer.tsx         # Main UI component
+├── lib/
+│   └── postman-parser.ts        # Parser Postman collection
+├── data-postman/
+│   └── open_API_V5_english_postman_collection.json
+└── .env.local                   # API credentials
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🔧 Thêm Postman Collection mới
 
-## Deploy on Vercel
+1. Export collection từ Postman (JSON format)
+2. Đặt vào folder `data-postman/`
+3. Import trong `app/page.tsx`:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```typescript
+import newCollection from '@/data-postman/your_collection.json';
+const endpoints = parsePostmanCollection(newCollection as any);
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🎯 API Signature
+
+Tự động tạo signature theo Bybit V5:
+```
+signature = HMAC_SHA256(timestamp + apiKey + recvWindow + queryString/body, apiSecret)
+```
+
+## 🐛 Troubleshooting
+
+### Lỗi "Cannot read properties of undefined (reading 'sigBytes')"
+- Kiểm tra API Key/Secret đã đúng chưa
+- Đảm bảo `.env.local` đã được load (restart dev server)
+
+### Response trống
+- Kiểm tra query parameters format
+- Xem console để debug request
+
+## 📝 License
+
+MIT
